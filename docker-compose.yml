@@ -1,0 +1,45 @@
+version: '3.7'
+services:
+
+  # RabbitMQ Broker
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"   # AMQP port for our services
+      - "15672:15672" # Management UI (visit http://localhost:15672)
+    environment:
+      - RABBITMQ_DEFAULT_USER=user
+      - RABBITMQ_DEFAULT_PASS=password
+    networks:
+      - messaging-net
+
+  # ZooKeeper (required by Kafka)
+  zookeeper:
+    image: bitnami/zookeeper:latest
+    ports:
+      - "2181:2181"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    networks:
+      - messaging-net
+
+  # Kafka Broker
+  kafka:
+    image: bitnami/kafka:latest
+    ports:
+      - "9092:9092"   # Kafka port for our services
+    depends_on:
+      - zookeeper
+    environment:
+      - KAFKA_BROKER_ID=1
+      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    networks:
+      - messaging-net
+
+networks:
+  messaging-net:
+    driver: bridge

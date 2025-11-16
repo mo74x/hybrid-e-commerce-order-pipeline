@@ -1,0 +1,35 @@
+{
+  "name": "hybrid-e-commerce-order-pipeline",
+  "version": "1.0.0",
+  "description": "A demo project using RabbitMQ for tasks and Kafka for event streams.",
+  "main": "index.js",
+  "scripts": {
+    "start": "concurrently \"node services/paymentService.js\" \"node services/notificationService.js\" \"node services/analyticsService.js\" \"node services/orderService.js\"",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
+    "test:coverage": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",
+    "test-order": "curl -X POST -H \"Content-Type: application/json\" -d '{\"userId\": \"user-123\", \"item\": \"Laptop\", \"price\": 1200}' http://localhost:5555/order"
+  },
+  "keywords": [
+    "kafka",
+    "rabbitmq",
+    "nodejs",
+    "microservices"
+  ],
+  "author": "Mohamed Arafa",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "express": "^4.18.2",
+    "kafkajs": "^2.2.4"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.28.5",
+    "@jest/globals": "^29.7.0",
+    "babel-jest": "^29.7.0",
+    "concurrently": "^8.2.1",
+    "jest": "^29.7.0",
+    "supertest": "^7.1.4"
+  }
+}
